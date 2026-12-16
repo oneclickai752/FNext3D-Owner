@@ -1,24 +1,5 @@
-const CACHE_NAME = 'next3d-v1';
-const ASSETS = [
-  'index.html',
-  'manifest.json',
-  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
-];
-
-// Install Service Worker
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
-    })
-  );
-});
-
-// Fetch Assets
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((response) => {
-      return response || fetch(e.request);
-    })
-  );
-});
+const CACHE_NAME='fnext3d-owner-v2';
+const CORE=['./','index.html','manifest.json'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);await c.addAll(CORE);try{await c.add('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js')}catch{}await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await caches.delete('next3d-v1');await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith((async()=>{const c=await caches.open(CACHE_NAME);try{const r=await fetch(e.request);if(r.ok||r.type==='opaque')await c.put(e.request,r.clone());return r}catch(err){const cached=await c.match(e.request);if(cached)return cached;if(e.request.mode==='navigate')return c.match('index.html');throw err}})())});
